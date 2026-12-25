@@ -46,6 +46,8 @@ jobs:
             -PpaperApiVersion=${{ matrix.api }} \
             -PpaperApiTarget=${{ matrix.paper }} \
             -PjavaVersion=${{ matrix.java }}
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
   publish:
     if: forge.event_name == 'push'
@@ -113,6 +115,7 @@ jobs:
         env:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
   release:
     if: forge.ref_type == 'tag'
