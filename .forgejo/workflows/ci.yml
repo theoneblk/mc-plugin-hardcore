@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    paths:
+      - "**/src/**"
+      - "**.gradle.kts"
+      - "gradle/**"
+      - "gradle.properties"
+      - "gradlew"
+  push:
+    branches: [master]
+    tags: ["v*"]
+    paths:
+      - "**/src/**"
+      - "**.gradle.kts"
+      - "gradle/**"
+      - "gradle.properties"
+      - "gradlew"
+  workflow_dispatch:
+
+jobs:
+  gradle:
+    uses: ./.forgejo/workflows/gradle.yml
+    secrets: inherit
+
+  release:
+    if: forge.ref_type == 'tag'
+    needs: gradle
+    uses: ./.forgejo/workflows/release.yml

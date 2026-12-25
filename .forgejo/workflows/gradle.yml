@@ -1,0 +1,56 @@
+name: Gradle
+
+# Builds and tests each supported Paper version, then publishes it without waiting for the others.
+# Called by ci.yml.
+on:
+  workflow_call:
+
+jobs:
+  gradle:
+    name: Paper ${{ matrix.paper }} (Java ${{ matrix.java }})
+    runs-on: docker
+    container:
+      image: data.forgejo.org/oci/node:24-trixie
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26.1.+, paper: "26.1", java: "25" }
+          - { api: 26.2.+, paper: "26.2", java: "25" }
+          - { api: 26.3.+, paper: "26.3", java: "25" }
+          - { api: 26.4.+, paper: "26.4", java: "25" }
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: https://data.forgejo.org/actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: ${{ matrix.java }}
+      # One cache for each Paper version, saved for every commit. setup-java's own Gradle cache is shared
+      # by the whole matrix and only saved again when a Gradle file changes.
+      - uses: https://data.forgejo.org/actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.paper }}-${{ forge.sha }}
+          restore-keys: |
+            gradle-${{ matrix.paper }}-
+      - name: Build and test
+        run: |
+          ./gradlew --no-daemon clean build \
+            -PpaperApiVersion=${{ matrix.api }} \
+            -PpaperApiTarget=${{ matrix.paper }} \
+            -PjavaVersion=${{ matrix.java }}
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      - name: Publish
+        if: forge.ref_type == 'tag' || forge.ref == 'refs/heads/master'
+        run: |
+          ./gradlew --no-daemon publishAllPublicationsToForgejoRepository \
+            -PpaperApiVersion=${{ matrix.api }} \
+            -PpaperApiTarget=${{ matrix.paper }} \
+            -PjavaVersion=${{ matrix.java }}
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}

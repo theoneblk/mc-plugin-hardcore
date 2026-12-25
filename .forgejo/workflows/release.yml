@@ -1,0 +1,17 @@
+name: Release
+
+# Creates the Forgejo release for a tag. Called by ci.yml.
+on:
+  workflow_call:
+
+jobs:
+  release:
+    runs-on: docker
+    container:
+      image: data.forgejo.org/oci/node:24-trixie
+    steps:
+      - uses: https://data.forgejo.org/actions/forgejo-release@v2.13.4
+        with:
+          direction: upload
+          url: ${{ forge.server_url }}
+          skip-assets: true
