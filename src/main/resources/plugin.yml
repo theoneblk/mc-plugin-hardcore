@@ -1,0 +1,25 @@
+name: HardcoreRespawn
+version: "${version}"
+main: dev.example.hardcorerespawn.HardcoreRespawnPlugin
+api-version: "${apiVersion}"
+description: Hardcore mode with timed respawns that scale with each player's death count.
+author: Example
+depend: [WorldCore]
+
+
+commands:
+  hardcorerespawn:
+    description: Inspect and manage hardcore respawn timers.
+    usage: /<command> <status|rescue|list|revive|setdeaths|reset|reload>
+    aliases: [hcr]
+
+permissions:
+  hardcorerespawn.admin:
+    description: Manage other players' timers and reload the config.
+    default: op
+  hardcorerespawn.rescue:
+    description: Rescue waiting players by paying with an item, if enabled in the config.
+    default: true
+  hardcorerespawn.bypass:
+    description: Deaths are not tracked; the player respawns normally instead of waiting.
+    default: false
