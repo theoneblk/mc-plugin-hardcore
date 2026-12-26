@@ -22,7 +22,7 @@ val paperApiTarget = providers.gradleProperty("paperApiTarget")
     .get()
 
 // WorldCore publishes its API once for each Paper target.
-val worldCoreVersion = "1.0.0-$paperApiTarget"
+val worldCoreVersion = "1.1.0-$paperApiTarget"
 
 val javaVersion = providers.gradleProperty("javaVersion")
     .orElse("25")
