@@ -129,3 +129,4 @@ jobs:
           direction: upload
           url: ${{ forge.server_url }}
           skip-assets: true
+          release-notes-assistant: true
